@@ -177,6 +177,12 @@ export interface ApiSchemaVariant {
 
 const HTTP_METHODS = new Set(["get", "put", "post", "delete", "patch", "options", "head", "trace"]);
 const LOCAL_SCHEMA_REF_PREFIX = "#/components/schemas/";
+/**
+ * Prefix of a path item reference into `components.pathItems` (OpenAPI 3.1).
+ * Any other path item reference, such as one to an external file, is rejected,
+ * because periwinkle reads a single self-contained document.
+ */
+const LOCAL_PATH_ITEM_REF_PREFIX = "#/components/pathItems/";
 const COMPOSITION_KEYWORDS = ["oneOf", "anyOf", "allOf"] as const;
 
 /**
@@ -291,6 +297,56 @@ function extractLocalSchemaRef(
     throw new Error(`Unknown OpenAPI schema reference: ${name}.`);
   }
   return name;
+}
+
+/**
+ * Decodes one segment of a JSON pointer inside a URI fragment: percent escapes
+ * first, then `~1` to `/` and `~0` to `~`, in the order RFC 6901 requires.
+ *
+ * @param segment The encoded segment, e.g. `search~1v1`.
+ * @returns The decoded name, e.g. `search/v1`.
+ */
+function decodeJsonPointerSegment(segment: string): string {
+  return decodeURIComponent(segment).replace(/~1/g, "/").replace(/~0/g, "~");
+}
+
+/**
+ * Resolves a path item given as a `$ref` to `components.pathItems` and returns
+ * any other path item unchanged. Fields written beside the `$ref` win over the
+ * referenced ones, because OpenAPI leaves that case to the implementation. A
+ * chain of references is followed. A cycle, a non-local reference and an
+ * unknown name fail loudly, so no path is dropped from the reference unseen.
+ *
+ * @param path The path template the item belongs to, used in error messages.
+ * @param pathItem The raw path item as found in `paths` or `components.pathItems`.
+ * @param pathItems The document's `components.pathItems`, or an empty object.
+ * @param visited Names already followed on this chain, used to detect a cycle.
+ * @returns The path item with every reference resolved.
+ */
+function resolvePathItem(
+  path: string,
+  pathItem: unknown,
+  pathItems: Record<string, unknown>,
+  visited: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  if (!isRecord(pathItem)) {
+    throw new Error(`Invalid OpenAPI document: path item ${path} must be an object.`);
+  }
+  const ref = stringValue(pathItem.$ref);
+  if (ref === undefined) return pathItem;
+  if (!ref.startsWith(LOCAL_PATH_ITEM_REF_PREFIX)) {
+    throw new Error(`Unsupported OpenAPI path item reference: ${ref}.`);
+  }
+  const name = decodeJsonPointerSegment(ref.slice(LOCAL_PATH_ITEM_REF_PREFIX.length));
+  if (visited.has(name)) {
+    throw new Error(`Invalid OpenAPI document: path item references of ${path} form a cycle.`);
+  }
+  if (!Object.hasOwn(pathItems, name)) {
+    throw new Error(`Unknown OpenAPI path item reference: ${name}.`);
+  }
+  const ownFields = Object.fromEntries(Object.entries(pathItem).filter(([key]) => key !== "$ref"));
+  const referenced = resolvePathItem(path, pathItems[name], pathItems, new Set([...visited, name]));
+  return { ...referenced, ...ownFields };
 }
 
 /**
@@ -661,6 +717,9 @@ function buildTagIndex(value: unknown): Map<string, { order: number; description
  *
  * @param document The parsed OpenAPI document (typically `JSON.parse` output).
  * @returns The normalized {@link ApiReference}.
+ * Path items given as a `$ref` to `components.pathItems` are resolved before
+ * their operations are read.
+ *
  * @throws Error with an `Invalid OpenAPI document:` message for malformed
  *   documents, unresolved or non-local `$ref`s, and undeclared security schemes.
  */
@@ -688,11 +747,10 @@ export function buildApiReference(document: unknown): ApiReference {
   const paths = document.paths;
   if (!isRecord(paths)) throw new Error("Invalid OpenAPI document: missing paths.");
 
+  const pathItems = isRecord(components.pathItems) ? components.pathItems : {};
   const groupsByName = new Map<string, ApiOperation[]>();
-  for (const [path, pathItem] of Object.entries(paths).sort(([a], [b]) => a.localeCompare(b))) {
-    if (!isRecord(pathItem)) {
-      throw new Error(`Invalid OpenAPI document: path item ${path} must be an object.`);
-    }
+  for (const [path, rawPathItem] of Object.entries(paths).sort(([a], [b]) => a.localeCompare(b))) {
+    const pathItem = resolvePathItem(path, rawPathItem, pathItems);
     for (const [method, operation] of Object.entries(pathItem)) {
       if (!HTTP_METHODS.has(method)) continue;
       const label = `operation ${method.toUpperCase()} ${path}`;

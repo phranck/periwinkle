@@ -198,6 +198,55 @@ describe("buildApiReference validation", () => {
   });
 });
 
+describe("buildApiReference path item references", () => {
+  /**
+   * Moves the fixture's `/search` path item into `components.pathItems` under
+   * the given name and leaves only a reference to it in `paths`.
+   */
+  function withReferencedSearch(name: string, ref: string): Record<string, unknown> {
+    const document = fixture();
+    const paths = document.paths as Record<string, unknown>;
+    const components = document.components as Record<string, unknown>;
+    components.pathItems = { [name]: paths["/search"] };
+    paths["/search"] = { $ref: ref };
+    return document;
+  }
+
+  it("resolves a path item that references components.pathItems", () => {
+    const document = withReferencedSearch("Search", "#/components/pathItems/Search");
+    expect(buildApiReference(document)).toEqual(buildApiReference(bookstore));
+  });
+
+  it("decodes JSON pointer escapes in the referenced name", () => {
+    const document = withReferencedSearch(
+      "search/v1~beta",
+      "#/components/pathItems/search~1v1~0beta",
+    );
+    expect(buildApiReference(document)).toEqual(buildApiReference(bookstore));
+  });
+
+  it("rejects unknown path item references", () => {
+    const document = withReferencedSearch("Search", "#/components/pathItems/Ghost");
+    expect(() => buildApiReference(document)).toThrow(/Unknown OpenAPI path item reference: Ghost/);
+  });
+
+  it("rejects non-local path item references", () => {
+    const document = withReferencedSearch("Search", "paths/search.yaml");
+    expect(() => buildApiReference(document)).toThrow(
+      /Unsupported OpenAPI path item reference: paths\/search\.yaml/,
+    );
+  });
+
+  it("rejects a cycle of path item references", () => {
+    const document = withReferencedSearch("Search", "#/components/pathItems/Search");
+    const components = document.components as Record<string, unknown>;
+    components.pathItems = { Search: { $ref: "#/components/pathItems/Search" } };
+    expect(() => buildApiReference(document)).toThrow(
+      /path item references of \/search form a cycle/,
+    );
+  });
+});
+
 describe("schemaTypeLabel", () => {
   it("labels plain and unknown schemas", () => {
     expect(schemaTypeLabel({ type: "string" }, {})).toBe("string");
