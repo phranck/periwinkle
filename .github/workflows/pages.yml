@@ -1,4 +1,4 @@
-name: Deploy demo to GitHub Pages
+name: Publish the demo
 
 on:
   push:
@@ -7,12 +7,12 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Two publishes at once would race on the same site, and cancelling one half way would leave
+# the site half replaced, so they queue.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -34,16 +34,24 @@ jobs:
       # from the browser. Linking the file in the repository would only show
       # its source, and the page is self-contained anyway.
       - run: cp tools/icon-picker.html site/icon-picker.html
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
+          name: site
           path: site
 
-  deploy:
+  # On the MacServer host runner, not in a container: the site is published to the
+  # git-pages instance of periwinkle.layered.work on the loopback port 3516 of that server.
+  publish:
     needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: macos-15
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: site
+          path: site
+      - uses: https://git.layered.work/phranck/git-pages-publish@cb9f087c1418293f5caaf85bd97f90e9c3debafd # v1.0.0
+        with:
+          host: periwinkle.layered.work
+          port: "3516"
+          directory: site
+          password: ${{ secrets.GIT_PAGES_PASSWORD }}

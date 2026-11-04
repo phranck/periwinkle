@@ -2,8 +2,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { transformSync } from "esbuild";
 import { describe, expect, it } from "vitest";
+import { loadConfig } from "../src/config/load-config.js";
 
 const toolsDir = fileURLToPath(new URL("../tools/", import.meta.url));
+const demoDir = fileURLToPath(new URL("../demo/", import.meta.url));
+const { config: demoConfig } = await loadConfig("periwinkle.config.mjs", demoDir);
 const html = readFileSync(`${toolsDir}icon-picker.html`, "utf8");
 const template = readFileSync(`${toolsDir}icon-picker.template.html`, "utf8");
 
@@ -31,8 +34,18 @@ describe("icon picker", () => {
   });
 
   it("keeps the data placeholders in the template", () => {
-    for (const placeholder of ["__ICONS_JSON__", "__DEFAULTS_JSON__", "__ICON_COUNT__"]) {
+    for (const placeholder of [
+      "__ICONS_JSON__",
+      "__DEFAULTS_JSON__",
+      "__ICON_COUNT__",
+      "__SITE_URL__",
+    ]) {
       expect(template).toContain(placeholder);
     }
+  });
+
+  it("names the host the demo is published under", () => {
+    const pickerUrl = new URL("icon-picker.html", demoConfig.site?.url).href;
+    expect(html).toContain(`<link rel="canonical" href="${pickerUrl}">`);
   });
 });

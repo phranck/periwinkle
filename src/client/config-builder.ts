@@ -286,7 +286,7 @@ function createInitialState(): BuilderState {
   return {
     spec: "tests/fixtures/bookstore.openapi.json",
     site: {
-      basePath: "/periwinkle",
+      basePath: "/",
       serverUrl: "https://api.bookstore.example",
       title: "",
       logo: "",
@@ -303,7 +303,7 @@ function createInitialState(): BuilderState {
     navigation: {
       ...DEFAULT_NAVIGATION,
       logo: "assets/Logo_Banner/logo.png",
-      links: [{ label: "Config builder", href: "/periwinkle/config-builder/", target: "_blank" }],
+      links: [{ label: "Config builder", href: "/config-builder/", target: "_blank" }],
     },
     sidebar: { ...DEFAULT_SIDEBAR },
     themeTogglePlacement: THEME_TOGGLE_DEFAULT,
@@ -317,15 +317,15 @@ function createInitialState(): BuilderState {
         id: "about-this-demo",
         title: "About this demo",
         markdown:
-          "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [github.com/phranck/periwinkle](https://github.com/phranck/periwinkle).",
+          "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [git.layered.work/phranck/periwinkle](https://git.layered.work/phranck/periwinkle).",
         position: "before-guide",
       },
     ],
     footer: {
       text: "Built with periwinkle",
       links: [
-        { label: "GitHub", href: "https://github.com/phranck/periwinkle" },
-        { label: "OpenAPI contract", href: "/periwinkle/openapi.json" },
+        { label: "Source", href: "https://git.layered.work/phranck/periwinkle" },
+        { label: "OpenAPI contract", href: "/openapi.json" },
       ],
     },
   };
