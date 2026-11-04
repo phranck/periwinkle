@@ -473,7 +473,7 @@ export function ConfigBuilder({ navigation }: { navigation: ResolvedConfig["navi
         <p className="pw-cb__meta">
           Every option is documented in{" "}
           <a
-            href="https://github.com/phranck/periwinkle/blob/main/CONFIGURATION.md"
+            href="https://git.layered.work/phranck/periwinkle/src/branch/main/CONFIGURATION.md"
             target="_blank"
             rel="noopener noreferrer"
           >
