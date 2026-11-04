@@ -14,7 +14,7 @@
 
 periwinkle is a static API documentation generator for [OpenAPI](https://openapis.org) 3.x. It turns a specification and a small configuration file into a polished, themable, self-contained documentation site. Its name comes from the violet-blooming periwinkle flower (Vinca).
 
-**Live demo:** [phranck.github.io/periwinkle](https://phranck.github.io/periwinkle/). The demo is rebuilt from a fictional bookstore contract on every push.
+**Live demo:** [periwinkle.layered.work](https://periwinkle.layered.work/). The demo is rebuilt from a fictional bookstore contract on every push.
 
 - The output is entirely static and consists of `index.html`, one stylesheet, one small vanilla-JS bundle, and a copy of the specification as `openapi.json`. No runtime framework is involved, so the site deploys to any host.
 - Tell periwinkle where the site is published and it writes the whole search-engine and social layer for you: a canonical link, Open Graph and Twitter cards with a preview image, a schema.org graph, `sitemap.xml`, and `robots.txt`. All three pages of the live demo score 100 on Lighthouse's SEO audit.
@@ -68,7 +68,7 @@ export default defineConfig({
 The config covers site identity, the full color palette per mode, fonts, corner radius, the top navigation bar, sidebar affordances, feature switches, typography/layout sizing, animation timing, the integration guide content, custom Markdown chapters, and the footer.
 
 - **Full reference:** every option, its type, default, and where it appears on the page is documented in [CONFIGURATION.md](CONFIGURATION.md).
-- **Interactive builder:** assemble your configuration at [phranck.github.io/periwinkle/config-builder/](https://phranck.github.io/periwinkle/config-builder/), which offers a live preview, imports an existing configuration, and either copies the result to the clipboard or saves it to a file.
+- **Interactive builder:** assemble your configuration at [periwinkle.layered.work/config-builder/](https://periwinkle.layered.work/config-builder/), which offers a live preview, imports an existing configuration, and either copies the result to the clipboard or saves it to a file.
 
   The builder is a second page periwinkle can generate, and it is **off by default**: a published API reference should not ship the tool that authors its own config. Turn it on where it belongs, as the demo does:
 
@@ -82,7 +82,7 @@ Endpoint groups take their sidebar icon from the tag name, so a generated refere
 
 The mapping lives in [`src/render/section-icons.json`](src/render/section-icons.json) and covers common API vocabulary out of the box.
 
-To adapt it, use the **[icon picker](https://phranck.github.io/periwinkle/icon-picker.html)**: browse or search all 993 Iconsax icons in both the Bulk and TwoTone style, add your own titles, then download the JSON and save it over the mapping file. The page keeps everything in the browser and uploads nothing.
+To adapt it, use the **[icon picker](https://periwinkle.layered.work/icon-picker.html)**: browse or search all 993 Iconsax icons in both the Bulk and TwoTone style, add your own titles, then download the JSON and save it over the mapping file. The page keeps everything in the browser and uploads nothing.
 
 It also ships in this repository as `tools/icon-picker.html` and runs straight from disk with no server. The icons and the mapping are inlined, so nothing but its web fonts is ever fetched:
 
@@ -103,7 +103,7 @@ The output directory is plain static files. Recipes:
 
 **Any static host, such as nginx or GitHub Pages.** Upload `dist/` as it stands. Where the site is served from a sub-path, as GitHub Pages project sites are, set `site.basePath` accordingly. Set `site.url` to the full address the site answers on, and the build adds the canonical link, the social card, `sitemap.xml`, and `robots.txt`. [CONFIGURATION.md](CONFIGURATION.md#addressing-the-site) covers what each of them does.
 
-**GitHub Actions deploying to Pages.** See [`.github/workflows/pages.yml`](.github/workflows/pages.yml) in this repository, which builds the live demo.
+**A CI job.** [`.github/workflows/pages.yml`](.github/workflows/pages.yml) in this repository builds the live demo on every push to `main` and uploads it to a [git-pages](https://codeberg.org/git-pages/git-pages) server.
 
 **Hono / Node backend under `/docs`:**
 

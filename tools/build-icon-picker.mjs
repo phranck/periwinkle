@@ -19,6 +19,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import demoConfig from "../demo/periwinkle.config.mjs";
 
 const toolsDir = fileURLToPath(new URL(".", import.meta.url));
 const templatePath = `${toolsDir}icon-picker.template.html`;
@@ -40,10 +41,19 @@ function embed(value) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
+/**
+ * The address the page is published under, next to the demo. It comes from
+ * the demo configuration, so the canonical link, the social card and the
+ * JSON-LD graph of the picker always name the host the demo is served from.
+ * A trailing slash is dropped, because the template appends its own paths.
+ */
+const siteUrl = demoConfig.site.url.replace(/\/$/, "");
+
 const replacements = {
   __ICONS_JSON__: embed(icons),
   __DEFAULTS_JSON__: embed(mapping),
   __ICON_COUNT__: String(icons.length),
+  __SITE_URL__: siteUrl,
 };
 
 let html = readFileSync(templatePath, "utf8");

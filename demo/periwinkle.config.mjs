@@ -1,18 +1,19 @@
 /**
- * Config for the public periwinkle demo on GitHub Pages.
+ * Config for the public periwinkle demo at periwinkle.layered.work.
  *
  * Uses the neutral bookstore fixture spec as a dummy API contract; the
- * Pages workflow builds this on every push to main.
+ * publish workflow builds this on every push to main.
  *
  * @type {import("../src/config/config.js").PeriwinkleConfig}
  */
 export default {
   spec: "tests/fixtures/bookstore.openapi.json",
   site: {
-    basePath: "/periwinkle",
-    // The URL the Pages deployment is served from. It carries the canonical
-    // link, the social card, the JSON-LD graph, sitemap.xml, and robots.txt.
-    url: "https://phranck.github.io/periwinkle",
+    // The demo has a host of its own, so it is served from the root.
+    basePath: "/",
+    // The URL the demo is served from. It carries the canonical link, the
+    // social card, the JSON-LD graph, sitemap.xml, and robots.txt.
+    url: "https://periwinkle.layered.work",
     serverUrl: "https://api.bookstore.example",
     language: "en-GB",
     description:
@@ -21,7 +22,7 @@ export default {
     socialImageAlt:
       "The periwinkle wordmark beside an illustrated periwinkle flower, above the line OpenAPI documentation generator.",
     favicon: "assets/Logo_Banner/logo.png",
-    // The Pages workflow copies the icon picker next to the generated pages,
+    // The publish workflow copies the icon picker next to the generated pages,
     // so periwinkle does not know about it and it is listed here by hand.
     extraSitemapPaths: ["icon-picker.html"],
   },
@@ -43,14 +44,14 @@ export default {
       id: "about-this-demo",
       title: "About this demo",
       markdown:
-        "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [github.com/phranck/periwinkle](https://github.com/phranck/periwinkle).",
+        "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [git.layered.work/phranck/periwinkle](https://git.layered.work/phranck/periwinkle).",
       position: "before-guide",
     },
   ],
   footer: {
     links: [
-      { label: "GitHub", href: "https://github.com/phranck/periwinkle" },
-      { label: "OpenAPI contract", href: "/periwinkle/openapi.json" },
+      { label: "Source", href: "https://git.layered.work/phranck/periwinkle" },
+      { label: "OpenAPI contract", href: "/openapi.json" },
     ],
     text: "Built with periwinkle",
   },
