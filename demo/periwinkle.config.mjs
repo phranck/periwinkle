@@ -2,7 +2,7 @@
  * Config for the public periwinkle demo at periwinkle.layered.work.
  *
  * Uses the neutral bookstore fixture spec as a dummy API contract; the
- * publish workflow builds this on every push to main.
+ * Pages workflow builds this on every push to main.
  *
  * @type {import("../src/config/config.js").PeriwinkleConfig}
  */
@@ -22,7 +22,7 @@ export default {
     socialImageAlt:
       "The periwinkle wordmark beside an illustrated periwinkle flower, above the line OpenAPI documentation generator.",
     favicon: "assets/Logo_Banner/logo.png",
-    // The publish workflow copies the icon picker next to the generated pages,
+    // The Pages workflow copies the icon picker next to the generated pages,
     // so periwinkle does not know about it and it is listed here by hand.
     extraSitemapPaths: ["icon-picker.html"],
   },
@@ -44,13 +44,13 @@ export default {
       id: "about-this-demo",
       title: "About this demo",
       markdown:
-        "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [git.layered.work/phranck/periwinkle](https://git.layered.work/phranck/periwinkle).",
+        "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [github.com/phranck/periwinkle](https://github.com/phranck/periwinkle).",
       position: "before-guide",
     },
   ],
   footer: {
     links: [
-      { label: "Source", href: "https://git.layered.work/phranck/periwinkle" },
+      { label: "GitHub", href: "https://github.com/phranck/periwinkle" },
       { label: "OpenAPI contract", href: "/openapi.json" },
     ],
     text: "Built with periwinkle",
