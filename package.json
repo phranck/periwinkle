@@ -7,10 +7,10 @@
   "author": "phranck",
   "repository": {
     "type": "git",
-    "url": "git+https://git.layered.work/phranck/periwinkle.git"
+    "url": "git+https://github.com/phranck/periwinkle.git"
   },
   "homepage": "https://periwinkle.layered.work/",
-  "bugs": "https://git.layered.work/phranck/periwinkle/issues",
+  "bugs": "https://github.com/phranck/periwinkle/issues",
   "keywords": [
     "openapi",
     "api-docs",

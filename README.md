@@ -1,10 +1,10 @@
 <div align="center">
 
-[![CI](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fgit.layered.work%2Fphranck%2Fperiwinkle%2Factions%2Fworkflows%2Fci.yml%2Fbadge.svg%3Fbranch%3Dmain%26event%3Dpush&query=substring-after%28%2F%2F%2A%5Blocal-name%28%29%3D%27title%27%5D%2C%27%3A%20%27%29&label=CI&style=flat&color=e53935)](https://git.layered.work/phranck/periwinkle/actions?workflow=ci.yml)
-[![demo](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fgit.layered.work%2Fphranck%2Fperiwinkle%2Factions%2Fworkflows%2Fpages.yml%2Fbadge.svg%3Fbranch%3Dmain%26event%3Dpush&query=substring-after%28%2F%2F%2A%5Blocal-name%28%29%3D%27title%27%5D%2C%27%3A%20%27%29&label=demo&style=flat&color=fb8c00)](https://git.layered.work/phranck/periwinkle/actions?workflow=pages.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/phranck/periwinkle/ci.yml?branch=main&label=CI&color=4b4c82)](https://github.com/phranck/periwinkle/actions/workflows/ci.yml)
+[![GitHub Pages](https://img.shields.io/github/actions/workflow/status/phranck/periwinkle/pages.yml?branch=main&label=GitHub%20Pages&color=6a6bb0)](https://periwinkle.layered.work/)
 [![npm](https://img.shields.io/npm/v/periwinkle?label=npm&style=flat&color=f9a825)](https://www.npmjs.com/package/periwinkle)
-[![License](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgit.layered.work%2Fapi%2Fv1%2Frepos%2Fphranck%2Fperiwinkle&query=%24.licenses%5B0%5D&label=license&style=flat&color=43a047)](https://layered.mit-license.org)
-[![Last commit](https://img.shields.io/gitea/last-commit/phranck/periwinkle/main?gitea_url=https%3A%2F%2Fgit.layered.work&style=flat&color=1e88e5)](https://git.layered.work/phranck/periwinkle/commits/branch/main)
+[![License](https://img.shields.io/github/license/phranck/periwinkle?color=6a6bb0)](https://layered.mit-license.org)
+[![Last commit](https://img.shields.io/github/last-commit/phranck/periwinkle?color=4b4c82)](https://github.com/phranck/periwinkle/commits/main)
 
 ![periwinkle banner](assets/Logo_Banner/banner.png)
 
@@ -103,7 +103,7 @@ The output directory is plain static files. Recipes:
 
 **Any static host, such as nginx or GitHub Pages.** Upload `dist/` as it stands. Where the site is served from a sub-path, as GitHub Pages project sites are, set `site.basePath` accordingly. Set `site.url` to the full address the site answers on, and the build adds the canonical link, the social card, `sitemap.xml`, and `robots.txt`. [CONFIGURATION.md](CONFIGURATION.md#addressing-the-site) covers what each of them does.
 
-**A CI job.** [`.github/workflows/pages.yml`](.github/workflows/pages.yml) in this repository builds the live demo on every push to `main` and uploads it to a [git-pages](https://codeberg.org/git-pages/git-pages) server.
+**GitHub Actions and Pages.** [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds the demo and publishes it to [periwinkle.layered.work](https://periwinkle.layered.work/) on every push to `main`.
 
 **Hono / Node backend under `/docs`:**
 

@@ -317,14 +317,14 @@ function createInitialState(): BuilderState {
         id: "about-this-demo",
         title: "About this demo",
         markdown:
-          "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [git.layered.work/phranck/periwinkle](https://git.layered.work/phranck/periwinkle).",
+          "This site is the living demo of **periwinkle**, a static API documentation generator for OpenAPI 3.x. It is built from a fictional bookstore contract on every push to `main`.\n\nGet the source and usage instructions at [github.com/phranck/periwinkle](https://github.com/phranck/periwinkle).",
         position: "before-guide",
       },
     ],
     footer: {
       text: "Built with periwinkle",
       links: [
-        { label: "Source", href: "https://git.layered.work/phranck/periwinkle" },
+        { label: "GitHub", href: "https://github.com/phranck/periwinkle" },
         { label: "OpenAPI contract", href: "/openapi.json" },
       ],
     },
