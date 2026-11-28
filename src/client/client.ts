@@ -116,6 +116,10 @@ function sectionContent(section: HTMLDetailsElement): HTMLElement | null {
  * interruptible, avoids timer-based closing, and keeps native details usable
  * before JavaScript loads. Ported from the reference implementation.
  *
+ * Once the animation has run its course the effect is cancelled, so the
+ * content returns to `height: auto` and follows anything that changes its size
+ * afterwards, such as a schema card switching to its taller JSON view.
+ *
  * @param section The `details` element to open or close.
  * @param expanded Target state.
  */
@@ -135,15 +139,21 @@ export function setSectionOpen(section: HTMLDetailsElement, expanded: boolean): 
 
   const duration = sectionTransitionDuration(section);
   const easing = sectionTransitionEasing(section);
-  const finishOpening = () => {
+  // A `fill: forwards` effect outranks every author declaration in the
+  // cascade, inline styles included, so it has to be cancelled for the styles
+  // set here to take effect. Left in place it pins the content to the height
+  // the animation ended on.
+  const finishOpening = (animation?: Animation) => {
     content.style.height = "auto";
     content.style.opacity = "1";
+    animation?.cancel();
     sectionAnimations.delete(section);
   };
-  const finishClosing = () => {
+  const finishClosing = (animation?: Animation) => {
     section.open = false;
     content.style.removeProperty("height");
     content.style.removeProperty("opacity");
+    animation?.cancel();
     sectionAnimations.delete(section);
   };
 
@@ -169,7 +179,7 @@ export function setSectionOpen(section: HTMLDetailsElement, expanded: boolean): 
     sectionAnimations.set(section, animation);
     void animation.finished
       .then(() => {
-        if (sectionAnimations.get(section) === animation) finishOpening();
+        if (sectionAnimations.get(section) === animation) finishOpening(animation);
       })
       .catch(() => undefined);
     return;
@@ -194,7 +204,7 @@ export function setSectionOpen(section: HTMLDetailsElement, expanded: boolean): 
   sectionAnimations.set(section, animation);
   void animation.finished
     .then(() => {
-      if (sectionAnimations.get(section) === animation) finishClosing();
+      if (sectionAnimations.get(section) === animation) finishClosing(animation);
     })
     .catch(() => undefined);
 }

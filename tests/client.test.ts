@@ -11,6 +11,7 @@ import {
   bindToggleAll,
   COPY_SUCCESS_DURATION_MS,
   initTheme,
+  setSectionOpen,
   setupPeriwinkle,
   THEME_STORAGE_KEY,
 } from "../src/client/client.js";
@@ -295,6 +296,119 @@ describe("toggle all", () => {
     button?.click();
     expect(sections().every((section) => !section.open)).toBe(true);
     expect(nav?.dataset.pwAllExpanded).toBe("false");
+  });
+});
+
+describe("collapsible height animation", () => {
+  /**
+   * Stands in for the Web Animations API, which happy-dom does not implement.
+   * The test drives the lifecycle by hand: {@link FakeAnimation.finish}
+   * resolves the `finished` promise the client awaits, and the flags record
+   * whether the client cleaned the effect up afterwards.
+   */
+  class FakeAnimation {
+    readonly finished: Promise<FakeAnimation>;
+    cancelled = false;
+    committed = false;
+    private settle!: (animation: FakeAnimation) => void;
+
+    constructor() {
+      this.finished = new Promise((resolve) => {
+        this.settle = resolve;
+      });
+    }
+
+    finish(): void {
+      this.settle(this);
+    }
+
+    cancel(): void {
+      this.cancelled = true;
+    }
+
+    commitStyles(): void {
+      this.committed = true;
+    }
+  }
+
+  let card: HTMLDetailsElement;
+  let body: HTMLElement;
+  let animations: FakeAnimation[];
+
+  /**
+   * Builds one schema card carrying the transition custom properties, so the
+   * client reads a real duration and takes its animated path instead of the
+   * no-animation fallback.
+   */
+  function buildCard(): void {
+    card = document.createElement("details");
+    card.id = "schema-book";
+    card.dataset.pwSchemaCard = "schema-book";
+    card.style.setProperty("--pw-nav-transition-duration", "200");
+    card.style.setProperty("--pw-nav-transition-easing", "ease-out");
+
+    const summary = document.createElement("summary");
+    summary.textContent = "Book";
+    body = document.createElement("div");
+    body.className = "pw-schema-card__body";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "A book record.";
+    body.append(paragraph);
+    card.append(summary, body);
+    document.body.replaceChildren(card);
+  }
+
+  beforeEach(() => {
+    buildCard();
+    animations = [];
+    Object.defineProperty(body, "animate", {
+      configurable: true,
+      value: () => {
+        const animation = new FakeAnimation();
+        animations.push(animation);
+        return animation;
+      },
+    });
+    // happy-dom performs no layout, so the client would measure zero and take
+    // its no-animation path on close. A non-zero box keeps it on the animated
+    // path this suite is about.
+    Object.defineProperty(body, "getBoundingClientRect", {
+      configurable: true,
+      value: () => ({ height: 260, width: 800, top: 0, left: 0, bottom: 260, right: 800 }),
+    });
+  });
+
+  it("releases the height once the opening animation has finished", async () => {
+    setSectionOpen(card, true);
+    expect(animations).toHaveLength(1);
+
+    animations[0]?.finish();
+    await animations[0]?.finished;
+    await Promise.resolve();
+
+    expect(body.style.height).toBe("auto");
+    // A `fill: forwards` effect outranks inline styles in the cascade, so an
+    // effect left in place holds the body at the height measured for whichever
+    // view was visible when the card opened, and clips a taller view switched
+    // in afterwards.
+    expect(animations[0]?.cancelled).toBe(true);
+  });
+
+  it("releases the height once the closing animation has finished", async () => {
+    setSectionOpen(card, true);
+    animations[0]?.finish();
+    await animations[0]?.finished;
+    await Promise.resolve();
+
+    setSectionOpen(card, false);
+    expect(animations).toHaveLength(2);
+    animations[1]?.finish();
+    await animations[1]?.finished;
+    await Promise.resolve();
+
+    expect(card.open).toBe(false);
+    expect(body.style.height).toBe("");
+    expect(animations[1]?.cancelled).toBe(true);
   });
 });
 
