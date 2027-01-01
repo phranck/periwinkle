@@ -9,11 +9,16 @@
 
 import { createHighlighter, type Highlighter } from "shiki";
 
-/** Languages for requests, payloads and public C declarations. */
-const HIGHLIGHT_LANGUAGES = ["bash", "json", "c"] as const;
+/** Languages for requests, payloads, declarations and guide examples. */
+const HIGHLIGHT_LANGUAGES = ["bash", "json", "c", "objective-c", "swift", "rust", "toml"] as const;
 
 /** Shiki language identifier accepted by {@link highlightCode}. */
 export type HighlightLanguage = (typeof HIGHLIGHT_LANGUAGES)[number];
+
+/** Leave unsupported fences in Markdown instead of sending them to Shiki. */
+export function isHighlightLanguage(language?: string): language is HighlightLanguage {
+  return HIGHLIGHT_LANGUAGES.some((name) => name === language);
+}
 
 let highlighterPromise: Promise<Highlighter> | undefined;
 

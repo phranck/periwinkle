@@ -111,9 +111,31 @@ function parameters(node: Element): CMember[] {
   return params;
 }
 
+function returnDocumentation(node: Element): Prose {
+  const result = descendants(node, "simplesect")
+    .filter((section) => section.attributes.kind === "return")
+    .flatMap(prose);
+  for (const list of descendants(node, "parameterlist")) {
+    if (list.attributes.kind !== "retval") continue;
+    for (const item of children(list, "parameteritem")) {
+      const names = descendants(item, "parametername").map((name) => value(name));
+      const body = children(item, "parameterdescription").flatMap(prose);
+      const label = { tag: "computeroutput", offset: item.offset, content: [names.join(", ")] };
+      const first = body[0];
+      if (first && typeof first !== "string" && first.tag === "para") {
+        first.content.unshift(label, " ");
+      } else {
+        body.unshift({ tag: "para", offset: item.offset, content: [label] });
+      }
+      result.push(...body);
+    }
+  }
+  return result;
+}
+
 function declaration(node: Element): CDeclaration {
   const kind = node.attributes.kind ?? "";
-  const name = value(node, "name") || value(node, "compoundname");
+  let name = value(node, "name") || value(node, "compoundname");
   const args = value(node, "argsstring");
   const type = value(node, "type");
   let signature = "";
@@ -125,6 +147,14 @@ function declaration(node: Element): CDeclaration {
       break;
     case "enum":
       rows = children(node, "enumvalue").map(field);
+      // Doxygen assigns an internal @number to an enum without a C name.
+      if (!name || name.startsWith("@")) {
+        const constants = rows
+          .slice(0, 2)
+          .map((row) => row.name)
+          .join(", ");
+        name = constants ? constants + (rows.length > 2 ? ", …" : "") : "Anonymous enum";
+      }
       break;
     case "define": {
       rows = parameters(node);
@@ -148,9 +178,7 @@ function declaration(node: Element): CDeclaration {
     members: rows,
     anchor: `c-${identifier(node.attributes.id)}`,
     description: description(node),
-    returns: descendants(node, "simplesect")
-      .filter((section) => section.attributes.kind === "return")
-      .flatMap(prose),
+    returns: returnDocumentation(node),
   };
 }
 

@@ -168,7 +168,7 @@ theme: {
 | --- | --- | --- | --- |
 | `base` | `string` | `"Barlow", …` system stack | Body copy, navigation, labels |
 | `heading` | `string` | `"Barlow Condensed", …` system stack | Headings from H1 to H4, card titles, chapter headers |
-| `mono` | `string` | `ui-monospace, …` system stack | Code blocks, endpoint paths, parameter names, media types, keycaps |
+| `mono` | `string` | `"FiraCode Nerd Font", ui-monospace, …` | Code blocks, endpoint paths, parameter names, media types, keycaps |
 | `stylesheets` | `string[]` | one Google-Fonts URL loading Barlow + Barlow Condensed | `<link rel="stylesheet">` entries in the document head, so custom `@font-face` sources load before use. Set to `[]` when your stacks are system-only. |
 
 ### `theme.radius`

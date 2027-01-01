@@ -12,7 +12,7 @@ import { type ApiReference, buildApiReference } from "../model/api-reference.js"
 import type { DoxygenReference } from "../model/doxygen.js";
 import { buildCurlExample, buildIntegrationCurl } from "./curl.js";
 import { type GuideSection, resolveGuideSections } from "./guide.js";
-import { type HighlightLanguage, highlightCode } from "./highlight.js";
+import { type HighlightLanguage, highlightCode, isHighlightLanguage } from "./highlight.js";
 
 /**
  * One pre-rendered code block.
@@ -111,7 +111,7 @@ export async function prepareDoxygenData(
     let markdown = "";
     const parts = [];
     for (const token of marked.lexer(section.markdown)) {
-      if (token.type !== "code" || token.lang !== "c") {
+      if (token.type !== "code" || !isHighlightLanguage(token.lang)) {
         markdown += token.raw;
         continue;
       }
@@ -120,8 +120,8 @@ export async function prepareDoxygenData(
       markdown = "";
       codeBlocks[key] = {
         code: token.text,
-        language: "c",
-        html: await highlightCode(token.text, "c"),
+        language: token.lang,
+        html: await highlightCode(token.text, token.lang),
       };
     }
     if (parts.length) {

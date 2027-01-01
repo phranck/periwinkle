@@ -70,3 +70,9 @@ Pass either `--doxygen` (a directory or its `index.xml`) or an OpenAPI source (`
 - For `Geometry/include/geo/point.h` the module is `Geometry` and the include is `geo/point.h`. The importer skips C sources and paths with a `shared`, `private` or `internal` directory.
 - Functions, structures, unions, enumerations, typedefs, macros and variables appear with their documented members. The importer preserves common inline formatting, lists and links to known symbols. It omits source listings.
 - The HTTP integration guide, contract download and configuration builder are omitted. The generated reference includes the same search, light and dark themes, copy controls and links to individual declarations.
+
+## Code in articles
+
+Use fenced blocks labelled `c`, `objective-c`, `swift`, `rust`, `toml`, `bash` or `json` in custom sections. The generated examples use the same syntax colours and copy controls as the reference. Other languages retain their Markdown formatting.
+
+The packaged stylesheet uses Barlow for body text (400) and navigation (500), Barlow Condensed for chapter titles (500), Gugi for text added to the header logo link (400) and FiraCode Nerd Font for code (400) with contextual ligatures. Ship the generated `pw-fonts` directory alongside `styles.css`, including the licences. When supplying your own asset paths, copy the font directory yourself or provide a matching stylesheet.

@@ -63,6 +63,12 @@ describe("Doxygen XML input", () => {
             <parameternamelist><parametername>dx</parametername></parameternamelist>
             <parameterdescription><para>Horizontal offset.</para></parameterdescription>
           </parameteritem></parameterlist>
+          <parameterlist kind="retval">
+            <parameteritem><parameternamelist><parametername>OK</parametername></parameternamelist>
+              <parameterdescription><para>Point moved.</para></parameterdescription></parameteritem>
+            <parameteritem><parameternamelist><parametername>OUTSIDE</parametername></parameternamelist>
+              <parameterdescription><para>Out of bounds.</para></parameterdescription></parameteritem>
+          </parameterlist>
           <simplesect kind="return"><para>Translated point.</para></simplesect></para></detaileddescription>
         </memberdef>
         <memberdef kind="define" id="def"><name>ORIGIN</name><initializer>17</initializer></memberdef>
@@ -98,6 +104,10 @@ describe("Doxygen XML input", () => {
       "Horizontal offset.",
       "42",
       "Translated point.",
+      "<code>OK</code>",
+      "Point moved.",
+      "<code>OUTSIDE</code>",
+      "Out of bounds.",
       "ORIGIN",
       "Distance",
       "AXIS_X",
@@ -143,6 +153,43 @@ describe("Doxygen XML input", () => {
         html: expect.stringContaining("shiki"),
       }),
     ]);
+  });
+
+  it.each(["objective-c", "swift", "rust", "toml", "bash", "json"])(
+    "highlights %s guide blocks without changing the copy source",
+    async (language) => {
+      const markdown = ["```" + language, "a = 1", "```", "", "```unknown", "raw", "```"].join(
+        "\n",
+      );
+      const config = resolveConfig({ customSections: [{ id: "guide", title: "Guide", markdown }] });
+      const data = await prepareDoxygenData({ modules: [], anchors: new Set() }, config);
+      expect(Object.values(data.codeBlocks)).toEqual([
+        expect.objectContaining({
+          code: "a = 1",
+          language,
+          html: expect.stringContaining("shiki"),
+        }),
+      ]);
+      expect(data.guideParts?.get("guide")?.at(-1)?.markdown).toContain("raw");
+    },
+  );
+
+  it("names anonymous enums by their public constants and retains the link target", () => {
+    fixture(
+      "point_8h.xml",
+      `<doxygen><compounddef kind="file" id="point_8h">
+      <location file="Geometry/include/geo/point.h"/>
+      <sectiondef><memberdef kind="enum" id="coords"><name>@012345678</name>
+        <enumvalue id="x"><name>AXIS_X</name></enumvalue>
+        <enumvalue id="y"><name>AXIS_Y</name></enumvalue>
+      </memberdef></sectiondef>
+    </compounddef></doxygen>`,
+    );
+    const reference = readDoxygen(cwd);
+    expect(reference.modules[0]?.headers[0]?.declarations[0]).toMatchObject({
+      name: "AXIS_X, AXIS_Y",
+      anchor: "c-coords",
+    });
   });
 
   it("requires exactly one source", async () => {

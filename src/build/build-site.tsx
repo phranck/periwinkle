@@ -16,11 +16,12 @@ import {
   existsSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   readSync,
   writeFileSync,
 } from "node:fs";
-import { basename, extname, resolve } from "node:path";
+import { basename, dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { parse as parseYaml } from "yaml";
@@ -262,6 +263,15 @@ export async function buildSite(options: BuildSiteOptions): Promise<BuildSiteRes
   const pagePaths = [""];
   copyFileSync(assets.stylesCss, resolve(outDir, "styles.css"));
   files.push("styles.css");
+  // Keep the relative font URLs valid from the docs and the nested builder.
+  if (!options.assetPaths) {
+    const fonts = resolve(dirname(assets.stylesCss), "pw-fonts");
+    mkdirSync(resolve(outDir, "pw-fonts"), { recursive: true });
+    for (const name of readdirSync(fonts)) {
+      copyFileSync(resolve(fonts, name), resolve(outDir, "pw-fonts", name));
+      files.push(`pw-fonts/${name}`);
+    }
+  }
   copyFileSync(assets.clientJs, resolve(outDir, "client.js"));
   files.push("client.js");
   if (contract) {
