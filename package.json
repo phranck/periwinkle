@@ -1,6 +1,6 @@
 {
   "name": "periwinkle",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Static API documentation generator for OpenAPI 3.x and Doxygen XML, themable and self-contained with no runtime framework",
   "type": "module",
   "license": "MIT",
