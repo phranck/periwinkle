@@ -1,9 +1,9 @@
 /**
  * Site build orchestration.
  *
- * `buildSite()` turns an OpenAPI document plus a resolved config into a
- * self-contained static site: `index.html`, `styles.css`, `client.js`,
- * `openapi.json`, and any local logo, favicon, or social-image assets. A site
+ * `buildSite()` turns an OpenAPI document or a Doxygen export and a resolved
+ * config into a static site with HTML, CSS, JS and local assets. HTTP
+ * references also publish their contract as `openapi.json`. A site
  * that knows its own address (`site.url`) also gets `sitemap.xml` and
  * `robots.txt`. Every failure (missing spec, invalid document, unreadable
  * assets) throws with a clear message, because a broken input must never
@@ -28,8 +28,9 @@ import { parse as parseYaml } from "yaml";
 import { ApiDocs } from "../components/ApiDocs.jsx";
 import { ConfigBuilder } from "../components/ConfigBuilder.jsx";
 import type { ResolvedConfig } from "../config/config.js";
+import { readDoxygen } from "../model/doxygen.js";
 import { highlightCode } from "../render/highlight.js";
-import { prepareDocsData } from "../render/prepare.js";
+import { prepareDocsData, prepareDoxygenData } from "../render/prepare.js";
 import { renderBuilderDocument, renderHtmlDocument, withBase } from "./html.js";
 import { absoluteAssetUrl, renderRobotsTxt, renderSitemap, type SocialImage } from "./seo.js";
 
@@ -38,6 +39,8 @@ import { absoluteAssetUrl, renderRobotsTxt, renderSitemap, type SocialImage } fr
  *
  * @property specPath Path to the OpenAPI document (JSON or YAML). Overrides
  *   the config's `spec` value when set.
+ * @property doxygenPath Directory of a public Doxygen XML export or its
+ *   index.xml. Mutually exclusive with an OpenAPI source.
  * @property outDir Output directory, created when missing.
  * @property config The resolved periwinkle configuration.
  * @property cwd Base directory for relative path resolution.
@@ -47,6 +50,7 @@ import { absoluteAssetUrl, renderRobotsTxt, renderSitemap, type SocialImage } fr
  */
 export interface BuildSiteOptions {
   specPath?: string;
+  doxygenPath?: string;
   outDir: string;
   config: ResolvedConfig;
   cwd?: string;
@@ -157,11 +161,16 @@ export async function buildSite(options: BuildSiteOptions): Promise<BuildSiteRes
   const config = options.config;
 
   const specPath = options.specPath ?? config.spec;
-  if (!specPath) {
-    throw new Error("No OpenAPI spec given: pass --spec or set `spec` in periwinkle.config.");
+  if (specPath && options.doxygenPath) {
+    throw new Error("Choose one source: an OpenAPI spec or a Doxygen XML export.");
   }
-  const resolvedSpecPath = resolve(cwd, specPath);
-  const document = readSpec(resolvedSpecPath);
+  if (!specPath && !options.doxygenPath) {
+    throw new Error(
+      "No OpenAPI spec given: pass --spec, set `spec` in periwinkle.config or pass --doxygen.",
+    );
+  }
+  const doxygen = options.doxygenPath ? readDoxygen(resolve(cwd, options.doxygenPath)) : undefined;
+  const document = specPath ? readSpec(resolve(cwd, specPath)) : undefined;
 
   const assets = options.assetPaths ?? packagedAssetPaths();
   for (const [label, path] of [
@@ -176,7 +185,8 @@ export async function buildSite(options: BuildSiteOptions): Promise<BuildSiteRes
   // published API reference should not ship the tool that authors its own
   // config. The bundle path is additionally optional at test time, so tests
   // can omit it to skip the second page.
-  const configBuilderJs = config.features.configBuilder ? assets.configBuilderJs : undefined;
+  const configBuilderJs =
+    !doxygen && config.features.configBuilder ? assets.configBuilderJs : undefined;
   if (configBuilderJs && !existsSync(configBuilderJs)) {
     throw new Error(
       `periwinkle config-builder bundle missing at ${configBuilderJs}. Is the package built?`,
@@ -223,14 +233,18 @@ export async function buildSite(options: BuildSiteOptions): Promise<BuildSiteRes
     addBuilderNavLink(siteConfig.navigation, siteConfig.site.basePath);
   }
 
-  const data = await prepareDocsData(document, siteConfig);
+  const data = doxygen
+    ? await prepareDoxygenData(doxygen, siteConfig)
+    : await prepareDocsData(document, siteConfig);
   // Pre-highlight the full OpenAPI contract for the "View OpenAPI contract"
   // dialog. The rendered Shiki markup is JSON-encoded and placed inside a
   // `<script type="application/json">` block so the client binder can hand
   // it to the CodeBlock frame the first time the dialog opens (see
   // `bindOpenApiContractDialog`).
-  const contractHighlighted = await highlightCode(`${JSON.stringify(document, null, 2)}\n`, "json");
-  const contractSourceJson = JSON.stringify(contractHighlighted).replace(/</g, "\\u003c");
+  const contract = doxygen ? undefined : `${JSON.stringify(document, null, 2)}\n`;
+  const contractSourceJson = contract
+    ? JSON.stringify(await highlightCode(contract, "json")).replace(/</g, "\\u003c")
+    : undefined;
   const bodyHtml = renderToStaticMarkup(
     <ApiDocs data={data} contractSourceJson={contractSourceJson} />,
   );
@@ -250,8 +264,10 @@ export async function buildSite(options: BuildSiteOptions): Promise<BuildSiteRes
   files.push("styles.css");
   copyFileSync(assets.clientJs, resolve(outDir, "client.js"));
   files.push("client.js");
-  writeFileSync(resolve(outDir, "openapi.json"), `${JSON.stringify(document, null, 2)}\n`);
-  files.push("openapi.json");
+  if (contract) {
+    writeFileSync(resolve(outDir, "openapi.json"), contract);
+    files.push("openapi.json");
+  }
 
   // Second page: the configuration builder. Shares the same document
   // chrome (top bar, theme, fonts) so both routes feel like one site.

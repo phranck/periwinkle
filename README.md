@@ -12,11 +12,11 @@
 
 # periwinkle
 
-periwinkle is a static API documentation generator for [OpenAPI](https://openapis.org) 3.x. It turns a specification and a small configuration file into a polished, themable, self-contained documentation site. Its name comes from the violet-blooming periwinkle flower (Vinca).
+periwinkle generates static API documentation from [OpenAPI](https://openapis.org) 3.x contracts and [public C headers with Doxygen XML](DOXYGEN.md). Both use the same themes, navigation and search. Its name comes from the violet-blooming periwinkle flower (Vinca).
 
 **Live demo:** [periwinkle.layered.work](https://periwinkle.layered.work/). The demo is rebuilt from a fictional bookstore contract on every push.
 
-- The output is entirely static and consists of `index.html`, one stylesheet, one small vanilla-JS bundle, and a copy of the specification as `openapi.json`. No runtime framework is involved, so the site deploys to any host.
+- The output consists of `index.html`, a stylesheet and a vanilla JavaScript bundle. HTTP references also include `openapi.json`. The site deploys to any static host.
 - Tell periwinkle where the site is published and it writes the whole search-engine and social layer for you: a canonical link, Open Graph and Twitter cards with a preview image, a schema.org graph, `sitemap.xml`, and `robots.txt`. All three pages of the live demo score 100 on Lighthouse's SEO audit.
 - A sticky top navigation bar with a frosted-glass backdrop carries an optional brand logo, a home link, search, a GitHub link, and a theme toggle. Every one of these affordances can be switched off in the configuration.
 - The sidebar lists endpoint groups and the integration guide, whilst the main column holds endpoint blocks with generated curl examples and schema cards with field tables and a raw JSON view.
@@ -27,6 +27,7 @@ periwinkle is a static API documentation generator for [OpenAPI](https://openapi
 ## Contents
 
 - [Quickstart](#quickstart)
+- [C libraries and Doxygen XML](DOXYGEN.md)
 - [Configuration](#configuration)
 - [Sidebar icons](#sidebar-icons)
 - [Deploying](#deploying)
@@ -133,7 +134,7 @@ Add `periwinkle/client.js` as a deferred script for search, collapsing, and the 
 ## CLI
 
 ```
-periwinkle build   [--spec <file>] [--config <file>] [--out <dir>]
+periwinkle build   [--spec <file> | --doxygen <dir>] [--config <file>] [--out <dir>]
 periwinkle preview [--dir <dir>] [--port <number>]
 periwinkle --version | --help
 ```

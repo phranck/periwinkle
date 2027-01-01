@@ -11,12 +11,14 @@
  * embed it directly.
  */
 
+import { Fragment } from "react";
 import { withBase } from "../build/html.js";
 import type { CustomSection } from "../config/config.js";
 import type { GuideSection } from "../render/guide.js";
 import { customSectionsAt, type DocsData } from "../render/prepare.js";
 import { ContentCard } from "./ContentCard.jsx";
 import { ContentPanel } from "./ContentPanel.jsx";
+import { DoxygenDocs } from "./DoxygenDocs.jsx";
 import { EndpointBlock } from "./EndpointBlock.jsx";
 import { ArrowCircleDownIcon, Book1Icon, BookIcon, CategoryIcon, CodeIcon } from "./icons.jsx";
 import { OpenApiContractDialog, OpenApiContractDialogTrigger } from "./OpenApiContractDialog.jsx";
@@ -35,7 +37,8 @@ function sectionsAt(data: DocsData, position: CustomSection["position"]): Custom
   return customSectionsAt(data.config, position ?? "after-guide");
 }
 
-function CustomSectionChapter({ section }: { section: CustomSection }) {
+function CustomSectionChapter({ section, data }: { section: CustomSection; data: DocsData }) {
+  const parts = data.guideParts?.get(section.id);
   return (
     <Chapter id={section.id} title={section.title} icon={<Book1Icon />}>
       <div
@@ -46,7 +49,23 @@ function CustomSectionChapter({ section }: { section: CustomSection }) {
         data-api-search-kind="chapter"
         data-api-search-target={section.id}
       >
-        <Markdown content={section.markdown} />
+        {parts ? (
+          <ContentCard.Body.Stack>
+            {parts.map(({ key, markdown }) => {
+              const block = data.codeBlocks[key];
+              return (
+                <Fragment key={key}>
+                  {markdown.trim() ? <Markdown content={markdown} /> : null}
+                  {block ? (
+                    <CodeBlock block={block} showCopyButton={data.config.features.copyButton} />
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </ContentCard.Body.Stack>
+        ) : (
+          <Markdown content={section.markdown} />
+        )}
       </div>
     </Chapter>
   );
@@ -234,7 +253,9 @@ export function ApiDocs({
           <div className="card-content-inset mb-8 pw-intro" data-api-reference-intro="">
             <h1 className="pw-intro__title">{data.title}</h1>
             <p className="pw-intro__lead">
-              Generated from the OpenAPI contract for version {reference.version}.
+              {data.doxygen
+                ? (config.site.description ?? "Public C headers, types and functions.")
+                : `Generated from the OpenAPI contract for version ${reference.version}.`}
             </p>
             {reference.description ? (
               <Markdown className="pw-intro__description" content={reference.description} />
@@ -243,9 +264,13 @@ export function ApiDocs({
 
           <div className="api-reference-layout pw-layout">
             <SidebarNav data={data} />
-            <main className="pw-content" data-api-search-root="">
+            <main
+              className="pw-content"
+              data-api-search-root=""
+              style={data.doxygen ? { overflowWrap: "anywhere" } : undefined}
+            >
               {sectionsAt(data, "before-guide").map((section) => (
-                <CustomSectionChapter section={section} key={section.id} />
+                <CustomSectionChapter data={data} section={section} key={section.id} />
               ))}
 
               {hasGuide ? (
@@ -253,8 +278,10 @@ export function ApiDocs({
               ) : null}
 
               {sectionsAt(data, "after-guide").map((section) => (
-                <CustomSectionChapter section={section} key={section.id} />
+                <CustomSectionChapter data={data} section={section} key={section.id} />
               ))}
+
+              {data.doxygen ? <DoxygenDocs data={data} reference={data.doxygen} /> : null}
 
               {reference.groups.map((group) => (
                 <Chapter
@@ -301,7 +328,7 @@ export function ApiDocs({
               ) : null}
 
               {sectionsAt(data, "after-reference").map((section) => (
-                <CustomSectionChapter section={section} key={section.id} />
+                <CustomSectionChapter data={data} section={section} key={section.id} />
               ))}
 
               {config.footer.links.length > 0 || config.footer.text ? (

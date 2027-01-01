@@ -9,8 +9,8 @@
 
 import { createHighlighter, type Highlighter } from "shiki";
 
-/** Languages periwinkle highlights: request examples and JSON payloads. */
-const HIGHLIGHT_LANGUAGES = ["bash", "json"] as const;
+/** Languages for requests, payloads and public C declarations. */
+const HIGHLIGHT_LANGUAGES = ["bash", "json", "c"] as const;
 
 /** Shiki language identifier accepted by {@link highlightCode}. */
 export type HighlightLanguage = (typeof HIGHLIGHT_LANGUAGES)[number];

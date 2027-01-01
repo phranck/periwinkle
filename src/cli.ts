@@ -5,6 +5,7 @@
  *
  * Commands:
  * - `periwinkle build --spec openapi.json [--config periwinkle.config.ts] [--out dist]`
+ * - `periwinkle build --doxygen xml [--config periwinkle.config.ts] [--out dist]`
  * - `periwinkle preview [--dir dist] [--port 4173]`
  *
  * Every failure exits non-zero with a clear message; a broken spec or
@@ -18,15 +19,16 @@ import { buildSite } from "./build/build-site.jsx";
 import { loadConfig } from "./config/load-config.js";
 import { startPreviewServer } from "./preview/serve.js";
 
-const HELP_TEXT = `periwinkle generates static API documentation from OpenAPI 3.x contracts.
+const HELP_TEXT = `periwinkle generates static API documentation from OpenAPI 3.x or Doxygen XML.
 
 Usage:
-  periwinkle build [--spec <file>] [--config <file>] [--out <dir>]
+  periwinkle build [--spec <file> | --doxygen <dir>] [--config <file>] [--out <dir>]
   periwinkle preview [--dir <dir>] [--port <number>]
 
 Options:
   --spec     Path to the OpenAPI 3.x document (JSON or YAML).
              Falls back to the config's \`spec\` value.
+  --doxygen  Directory containing a public C header export, or its index.xml.
   --config   Path to periwinkle.config.{ts,mts,js,mjs}.
              Auto-discovered in the working directory when omitted.
   --out      Output directory for the built site. Default: dist
@@ -47,6 +49,7 @@ async function runBuild(args: string[]): Promise<void> {
     args,
     options: {
       spec: { type: "string" },
+      doxygen: { type: "string" },
       config: { type: "string" },
       out: { type: "string", default: "dist" },
     },
@@ -55,6 +58,7 @@ async function runBuild(args: string[]): Promise<void> {
   if (path) console.log(`Using config ${path}`);
   const result = await buildSite({
     ...(values.spec !== undefined ? { specPath: values.spec } : {}),
+    ...(values.doxygen !== undefined ? { doxygenPath: values.doxygen } : {}),
     outDir: values.out,
     config,
   });

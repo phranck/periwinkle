@@ -6,8 +6,10 @@
  * `renderToStaticMarkup` in the CLI and inside host apps alike.
  */
 
+import { marked } from "marked";
 import type { ResolvedConfig } from "../config/config.js";
 import { type ApiReference, buildApiReference } from "../model/api-reference.js";
+import type { DoxygenReference } from "../model/doxygen.js";
 import { buildCurlExample, buildIntegrationCurl } from "./curl.js";
 import { type GuideSection, resolveGuideSections } from "./guide.js";
 import { type HighlightLanguage, highlightCode } from "./highlight.js";
@@ -34,6 +36,8 @@ export interface PreparedCodeBlock {
  * Everything the UI components need to render one documentation page.
  *
  * @property reference The normalized API reference.
+ * @property doxygen Public modules and declarations for a C reference.
+ * @property guideParts Markdown and highlighted examples in the order of the source section.
  * @property config The resolved periwinkle configuration.
  * @property title Effective page title (config override or spec title).
  * @property serverUrl Effective server base URL, when known.
@@ -42,6 +46,8 @@ export interface PreparedCodeBlock {
  */
 export interface DocsData {
   reference: ApiReference;
+  doxygen?: DoxygenReference;
+  guideParts?: Map<string, Array<{ key: string; markdown: string }>>;
   config: ResolvedConfig;
   title: string;
   serverUrl?: string;
@@ -85,6 +91,62 @@ function firstServerUrl(document: unknown): string | undefined {
   if (!isRecord(document) || !Array.isArray(document.servers)) return undefined;
   const server = document.servers[0];
   return isRecord(server) && typeof server.url === "string" ? server.url : undefined;
+}
+
+/**
+ * Prepare the C signatures for the same dual-theme code blocks as HTTP examples.
+ *
+ * @param doxygen Public modules read from the XML export.
+ * @param config Resolved site configuration.
+ * @returns A C reference with no HTTP operations or guide.
+ */
+export async function prepareDoxygenData(
+  doxygen: DoxygenReference,
+  config: ResolvedConfig,
+): Promise<DocsData> {
+  const title = config.site.title ?? "C API reference";
+  const codeBlocks: DocsData["codeBlocks"] = {};
+  const guideParts: NonNullable<DocsData["guideParts"]> = new Map();
+  for (const section of config.customSections) {
+    let markdown = "";
+    const parts = [];
+    for (const token of marked.lexer(section.markdown)) {
+      if (token.type !== "code" || token.lang !== "c") {
+        markdown += token.raw;
+        continue;
+      }
+      const key = codeKey(section.id, "example", String(parts.length));
+      parts.push({ key, markdown });
+      markdown = "";
+      codeBlocks[key] = {
+        code: token.text,
+        language: "c",
+        html: await highlightCode(token.text, "c"),
+      };
+    }
+    if (parts.length) {
+      if (markdown.trim()) parts.push({ key: codeKey(section.id, "end"), markdown });
+      guideParts.set(section.id, parts);
+    }
+  }
+  for (const group of doxygen.modules) {
+    for (const header of group.headers) {
+      for (const item of header.declarations) {
+        const code = item.signature;
+        if (code)
+          codeBlocks[item.anchor] = { code, language: "c", html: await highlightCode(code, "c") };
+      }
+    }
+  }
+  return {
+    title,
+    doxygen,
+    guideParts,
+    config,
+    codeBlocks,
+    guideSections: [],
+    reference: { title, version: "", groups: [], schemas: {}, securitySchemes: [] },
+  };
 }
 
 /**

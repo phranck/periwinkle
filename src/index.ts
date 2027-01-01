@@ -1,5 +1,5 @@
 /**
- * periwinkle generates static API documentation from OpenAPI 3.x contracts.
+ * periwinkle generates static API documentation from OpenAPI 3.x or Doxygen XML.
  *
  * Public library entry point. Consumers import the display model and the
  * React components from here; the CLI in `cli.ts` wraps the same exports.
@@ -93,6 +93,7 @@ export {
   schemaAnchor,
   schemaTypeLabel,
 } from "./model/api-reference.js";
+export { type DoxygenReference, readDoxygen } from "./model/doxygen.js";
 export { startPreviewServer } from "./preview/serve.js";
 export { buildCurlExample, buildIntegrationCurl } from "./render/curl.js";
 export { type GuideSection, resolveGuideSections } from "./render/guide.js";
@@ -103,4 +104,5 @@ export {
   type DocsData,
   type PreparedCodeBlock,
   prepareDocsData,
+  prepareDoxygenData,
 } from "./render/prepare.js";
