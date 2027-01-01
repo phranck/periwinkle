@@ -16,7 +16,7 @@ export default defineConfig([
     dts: true,
     clean: true,
     sourcemap: true,
-    onSuccess: "cp src/styles/styles.css dist/styles.css",
+    onSuccess: "cp src/styles/styles.css dist/styles.css && cp -R src/styles/pw-fonts dist/",
   },
   {
     entry: { client: "src/client/entry.ts" },

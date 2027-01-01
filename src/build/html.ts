@@ -131,20 +131,24 @@ export function renderHtmlDocument(
   const identity: PageIdentity = {
     path: "",
     title: data.title,
-    description: resolveDescription(data),
+    description: data.doxygen
+      ? (data.config.site.description ?? `C API reference for ${data.title}.`)
+      : resolveDescription(data),
   };
   return renderDocument(
     data,
     {
       ...identity,
       structuredData: referenceStructuredData(data, identity, assets.socialImage),
-      alternates: [
-        {
-          href: withBase(data.config.site.basePath, "openapi.json"),
-          type: "application/json",
-          title: "OpenAPI contract",
-        },
-      ],
+      alternates: data.doxygen
+        ? []
+        : [
+            {
+              href: withBase(data.config.site.basePath, "openapi.json"),
+              type: "application/json",
+              title: "OpenAPI contract",
+            },
+          ],
     },
     bodyHtml,
     assets,

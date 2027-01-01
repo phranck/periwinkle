@@ -25,6 +25,8 @@ const REQUIRED_EXPORTS = [
   "loadConfig",
   "compileThemeCss",
   "prepareDocsData",
+  "readDoxygen",
+  "prepareDoxygenData",
   "buildSite",
   "startPreviewServer",
   "ApiDocs",

@@ -7,6 +7,20 @@
  * utility framework required.
  */
 
+@font-face {
+  font-family: "FiraCode Nerd Font";
+  src: url("./pw-fonts/FiraCodeNerdFont-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Gugi;
+  src: url("./pw-fonts/Gugi-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* ---------- Sizing, spacing, and typography tokens (reference values) ---------- */
 
 /* Values are read verbatim from the reference theme
@@ -130,6 +144,11 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+pre,
+code {
+  font-variant-ligatures: common-ligatures contextual;
 }
 
 code {
@@ -296,6 +315,8 @@ code {
 /* Optional brand mark (reference `Wordmark` slot): a square logo scaled to
    the control height so the bar keeps its measure with or without it. */
 .public-header__brand {
+  font-family: var(--pw-font-brand, Gugi), var(--pw-font-base);
+  font-weight: 400;
   display: inline-flex;
   align-items: center;
   flex: none;

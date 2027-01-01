@@ -263,6 +263,26 @@ export function SidebarNav({ data }: { data: DocsData }) {
         {customSectionsAt(config, "after-guide").map((section) => (
           <CustomSectionLink section={section} key={section.id} />
         ))}
+        {data.doxygen?.modules.map((group) => (
+          <NavSection
+            key={group.name}
+            name={group.name}
+            count={group.headers.length}
+            icon={CodeIcon}
+            searchText={group.name.toLowerCase()}
+          >
+            {group.headers.map((header) => (
+              <NavItem
+                key={header.anchor}
+                href={`#${header.anchor}`}
+                title={header.name}
+                searchText={header.name.toLowerCase()}
+              >
+                {header.name}
+              </NavItem>
+            ))}
+          </NavSection>
+        ))}
         {reference.groups.map((group) => (
           <NavSection
             key={group.name}

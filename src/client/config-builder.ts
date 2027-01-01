@@ -19,6 +19,7 @@
  */
 
 import JSON5 from "json5";
+import { DEFAULT_FONTS } from "../config/config.js";
 import { bindThemeToggle, bindTopNavScrollState, initTheme } from "./client.js";
 
 // ---------- Defaults (mirrored from src/config/config.ts) ----------
@@ -105,16 +106,6 @@ interface FontsState {
   mono: string;
   stylesheets: string[];
 }
-
-const DEFAULT_FONTS: FontsState = {
-  base: '"Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  heading:
-    '"Barlow Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  mono: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", monospace',
-  stylesheets: [
-    "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap",
-  ],
-};
 
 const DEFAULT_RADIUS = "1rem";
 
@@ -1118,7 +1109,7 @@ function renderTheme(): HTMLElement[] {
       }),
       textField({
         label: "Mono (code) stack",
-        defaultLabel: "system monospace",
+        defaultLabel: "FiraCode Nerd Font + system",
         value: t.fonts.mono,
         onInput: (v) => {
           t.fonts.mono = v;

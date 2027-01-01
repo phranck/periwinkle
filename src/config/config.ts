@@ -474,13 +474,13 @@ export const DEFAULT_DARK_COLORS: ThemeColors = {
 /**
  * Default font stacks: Barlow for body copy, Barlow Condensed for headings
  * (loaded via the default Google Fonts stylesheet, overridable per config),
- * and a system mono stack for code.
+ * and FiraCode Nerd Font for code.
  */
 export const DEFAULT_FONTS: ThemeFonts = {
   base: '"Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   heading:
     '"Barlow Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  mono: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", monospace',
+  mono: '"FiraCode Nerd Font", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", monospace',
   stylesheets: [
     "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap",
   ],
